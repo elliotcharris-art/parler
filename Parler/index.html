@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Parler — Learn French</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface2: #F2EDE4;
+    --border: #E2D9CC;
+    --text: #1A1209;
+    --text2: #6B5E4E;
+    --text3: #A0917E;
+    --accent: #C4622D;
+    --accent2: #2D6BC4;
+    --accent-light: #F5E6DC;
+    --green: #2A7A4B;
+    --green-light: #DCF0E5;
+    --red: #B83232;
+    --red-light: #F5DCDC;
+    --gold: #C49A2D;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(26,18,9,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,18,9,0.13);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(26,18,9,0.06);
+    min-height: 60px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    margin-right: 12px;
+    white-space: nowrap;
+  }
+
+  .logo span { font-style: italic; color: var(--text2); font-weight: 400; font-size: 0.85rem; margin-left: 4px; }
+
+  .nav-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .nav-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--accent); color: white; }
+
+  /* PAGES */
+  .page { display: none; padding: 24px 20px; max-width: 780px; margin: 0 auto; width: 100%; }
+  .page.active { display: block; }
+
+  /* PAGE HEADERS */
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  /* TRANSLATION PAGE */
+  .translate-input-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    padding: 11px 24px;
+    border-radius: 9px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #a8501f; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(196,98,45,0.3); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-outline:hover { background: var(--accent-light); }
+
+  .btn-ghost { background: var(--surface2); color: var(--text2); }
+  .btn-ghost:hover { background: var(--border); color: var(--text); }
+
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #1f5e38; }
+
+  .translate-result { display: none; margin-top: 24px; }
+  .translate-result.show { display: block; }
+
+  .result-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .french-sentence {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.45rem;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .word-chip {
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    position: relative;
+    border: 1.5px solid transparent;
+  }
+
+  .word-chip:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .word-chip.selected { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+  .pronunciation {
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-style: normal;
+    margin-bottom: 16px;
+  }
+
+  /* WORD DETAIL PANEL */
+  .word-panel {
+    display: none;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+    animation: slideDown 0.2s ease;
+  }
+
+  .word-panel.show { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .word-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .word-panel-word {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .word-panel-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--text3);
+    padding: 4px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media(max-width: 480px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-item {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .detail-item-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+
+  .detail-item-value {
+    font-size: 0.9rem;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .detail-why {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .add-vocab-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+    animation: dot 1.2s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  /* VOCAB PAGE */
+  .week-section { margin-bottom: 32px; }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .week-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .week-badge {
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+
+  .vocab-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    position: relative;
+    transition: all 0.15s;
+    cursor: default;
+  }
+
+  .vocab-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(196,98,45,0.1); }
+
+  .vocab-french {
+    font-family: 'Outfit', sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .vocab-english {
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+
+  .vocab-grammar-tag {
+    display: inline-block;
+    background: var(--surface2);
+    color: var(--text3);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .vocab-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 2px;
+  }
+
+  .vocab-card:hover .vocab-delete { opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text3);
+  }
+
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; line-height: 1.6; }
+
+  /* QUIZ */
+  .quiz-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,9,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .quiz-overlay.show { display: flex; }
+
+  .quiz-modal {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    animation: slideDown 0.25s ease;
+  }
+
+  .quiz-progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .quiz-word {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .quiz-hint { text-align: center; color: var(--text3); font-size: 0.85rem; margin-bottom: 24px; }
+
+  .quiz-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .quiz-input:focus { outline: none; border-color: var(--accent); }
+  .quiz-input.correct { border-color: var(--green); background: var(--green-light); }
+  .quiz-input.wrong { border-color: var(--red); background: var(--red-light); }
+
+  .quiz-feedback {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-height: 20px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-feedback.correct { color: var(--green); }
+  .quiz-feedback.wrong { color: var(--red); }
+
+  .quiz-actions { display: flex; gap: 10px; }
+  .quiz-actions .btn { flex: 1; justify-content: center; }
+
+  .quiz-counter {
+    text-align: center;
+    color: var(--text3);
+    font-size: 0.8rem;
+    margin-bottom: 20px;
+  }
+
+  .quiz-score-screen { text-align: center; }
+  .quiz-score-screen .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .quiz-score-screen .score-label { color: var(--text2); margin-bottom: 24px; }
+
+  /* GRAMMAR PAGE */
+  .grammar-section { margin-bottom: 12px; }
+
+  .grammar-accordion {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+  }
+
+  .grammar-accordion:hover { box-shadow: var(--shadow); }
+
+  .grammar-header {
+    display: flex;
+    align-items: center;
+    padding: 18px 20px;
+    cursor: pointer;
+    user-select: none;
+    gap: 14px;
+  }
+
+  .grammar-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .grammar-header-text { flex: 1; }
+  .grammar-rule-title { font-weight: 600; font-size: 0.95rem; color: var(--text); }
+  .grammar-rule-desc { font-size: 0.8rem; color: var(--text3); margin-top: 2px; }
+
+  .grammar-chevron {
+    color: var(--text3);
+    font-size: 0.9rem;
+    transition: transform 0.2s;
+  }
+
+  .grammar-accordion.open .grammar-chevron { transform: rotate(180deg); }
+
+  .grammar-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .grammar-accordion.open .grammar-body { display: block; }
+
+  .grammar-body p { color: var(--text2); font-size: 0.9rem; line-height: 1.7; margin-top: 16px; margin-bottom: 12px; }
+
+  .example-box {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .example-fr {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .example-en { color: var(--text2); font-size: 0.85rem; }
+
+  .rule-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.85rem;
+  }
+
+  .rule-table th {
+    background: var(--surface2);
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .rule-table td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .rule-table tr:nth-child(even) td { background: var(--bg); }
+
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .tag-blue { background: #DCE8F5; color: var(--accent2); }
+  .tag-orange { background: var(--accent-light); color: var(--accent); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s ease;
+    max-width: 280px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* PHRASES PAGE */
+  .phrase-text-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.15s;
+  }
+
+  .phrase-text-input:focus { outline: none; border-color: var(--accent); }
+  .phrase-text-input::placeholder { color: var(--text3); }
+
+  .phrase-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    transition: all 0.15s;
+    margin-bottom: 10px;
+  }
+
+  .phrase-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(196,98,45,0.08); }
+
+  .phrase-fr {
+    font-family: 'Outfit', sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 5px;
+    line-height: 1.4;
+    padding-right: 28px;
+  }
+
+  .phrase-en {
+    font-size: 0.88rem;
+    color: var(--text2);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .phrase-note {
+    font-size: 0.78rem;
+    color: var(--text3);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  .phrase-delete {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 2px;
+  }
+
+  .phrase-card:hover .phrase-delete { opacity: 1; }
+
+  /* HOME PAGE */
+  .home-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .home-stat-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .home-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin: 0 auto 10px;
+  }
+
+  .home-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .home-stat-label {
+    font-size: 0.75rem;
+    color: var(--text3);
+    line-height: 1.4;
+  }
+
+  .home-stat-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .home-stat-big span {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .babel-days {
+    display: flex;
+    gap: 6px;
+    margin-top: 18px;
+  }
+
+  .babel-day {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .babel-day-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text3);
+  }
+
+  .babel-day-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+
+  .babel-day-dot.logged {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .babel-day-dot.today-ring {
+    border-color: var(--accent);
+    border-width: 2.5px;
+  }
+
+  .babel-log-btn.logged-today { background: var(--green); }
+  .babel-log-btn.logged-today:hover { background: #1f5e38; transform: translateY(-1px); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .page { padding: 20px 14px; }
+    nav { padding: 10px 14px; gap: 6px; }
+    .logo { font-size: 1.2rem; }
+    .nav-tab { padding: 6px 12px; font-size: 0.8rem; }
+    .french-sentence { font-size: 1.2rem; }
+    .quiz-modal { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Parler <span>français</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-tab" onclick="showPage('translate')">🔤 Translate</button>
+    <button class="nav-tab" onclick="showPage('vocab')">📚 Vocab</button>
+    <button class="nav-tab" onclick="showPage('phrases')">💬 Phrases</button>
+    <button class="nav-tab" onclick="showPage('grammar')">📖 Grammar</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div style="margin-bottom:28px;">
+    <h1 class="page-title">Bonjour 👋</h1>
+    <p class="page-subtitle" id="homeWeekLabel">Here's your progress this week.</p>
+  </div>
+
+  <!-- Babel streak -->
+  <div class="card home-babel-card" style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:4px;">Daily Babel</div>
+        <div class="home-stat-big" id="babelCount">0 <span>/ 7 days</span></div>
+        <div style="font-size:0.8rem;color:var(--text3);margin-top:2px;" id="babelSubtitle">No days logged yet this week</div>
+      </div>
+      <button class="btn btn-primary babel-log-btn" id="babelBtn" onclick="logBabel()">
+        <span id="babelBtnText">Log today's Babel</span>
+      </button>
+    </div>
+    <!-- Day dots -->
+    <div class="babel-days" id="babelDays"></div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="home-stats-grid">
+    <div class="home-stat-card">
+      <div class="home-stat-icon" style="background:#DCF0E5;">📚</div>
+      <div class="home-stat-num" id="statVocab">0</div>
+      <div class="home-stat-label">vocab words<br>this week</div>
+    </div>
+    <div class="home-stat-card">
+      <div class="home-stat-icon" style="background:#F5E6DC;">💬</div>
+      <div class="home-stat-num" id="statPhrases">0</div>
+      <div class="home-stat-label">phrases<br>this week</div>
+    </div>
+    <div class="home-stat-card">
+      <div class="home-stat-icon" style="background:#DCE8F5;">🧠</div>
+      <div class="home-stat-num" id="statTests">0</div>
+      <div class="home-stat-label">tests taken<br>this week</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSLATE PAGE -->
+<div class="page" id="page-translate">
+  <h1 class="page-title">Translate</h1>
+  <p class="page-subtitle">Type an English sentence and get a conversational French translation. Click any word to explore it.</p>
+
+  <div class="card">
+    <div class="translate-input-area">
+      <textarea id="englishInput" placeholder="e.g. I would like a coffee please…" rows="3"></textarea>
+      <button class="btn btn-primary" id="translateBtn" onclick="doTranslate()">
+        <span id="translateBtnText">Translate</span>
+      </button>
+    </div>
+
+    <div class="translate-result" id="translateResult">
+      <div class="result-label">French Translation</div>
+      <div class="french-sentence" id="frenchWords"></div>
+      <div class="pronunciation" id="pronunciation"></div>
+
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="addTranslationToPhrase()" id="addPhraseBtn" style="font-size:0.82rem;padding:8px 16px;">💬 Save to Phrases</button>
+      </div>
+
+      <div class="word-panel" id="wordPanel">
+        <div class="word-panel-header">
+          <div class="word-panel-word" id="panelWord"></div>
+          <button class="word-panel-close" onclick="closePanel()">✕</button>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-item-label">English</div>
+            <div class="detail-item-value" id="panelEnglish">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Grammar</div>
+            <div class="detail-item-value" id="panelGrammar">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Gender / Form</div>
+            <div class="detail-item-value" id="panelGender">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Base Form</div>
+            <div class="detail-item-value" id="panelBase">—</div>
+          </div>
+        </div>
+        <div class="detail-item" style="margin-bottom:14px;">
+          <div class="detail-item-label">Why this word?</div>
+          <div class="detail-item-value" id="panelWhy" style="line-height:1.6; margin-top:4px;">—</div>
+        </div>
+        <button class="btn btn-green add-vocab-btn" onclick="addToVocab()">＋ Add to Vocab</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOCAB PAGE -->
+<div class="page" id="page-vocab">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px;">
+    <div>
+      <h1 class="page-title">My Vocab</h1>
+      <p class="page-subtitle" style="margin-bottom:0">Words you've collected, organised by week.</p>
+    </div>
+    <button class="btn btn-primary" id="testBtn" onclick="startQuiz()" style="flex-shrink:0">🧠 Test Me</button>
+  </div>
+  <div id="vocabContent"></div>
+</div>
+
+<!-- PHRASES PAGE -->
+<div class="page" id="page-phrases">
+  <div style="margin-bottom:28px;">
+    <h1 class="page-title">My Phrases</h1>
+    <p class="page-subtitle" style="margin-bottom:0">Expressions saved from your translations, organised by week.</p>
+  </div>
+  <div id="phrasesContent"></div>
+</div>
+
+<!-- GRAMMAR PAGE -->
+<div class="page" id="page-grammar">
+  <h1 class="page-title">Grammar Guide</h1>
+  <p class="page-subtitle">The most useful rules for conversational French. Tap any rule to expand.</p>
+
+  <div id="grammarRules"></div>
+</div>
+
+<!-- QUIZ OVERLAY -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-modal">
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quizProgress" style="width:0%"></div>
+    </div>
+    <div id="quizContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── SUPABASE CONFIG ──────────────────────────────────────────────────────────
+const SB_URL = 'https://ukptzzxfjgitgqsicnzw.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVrcHR6enhmamdpdGdxc2ljbnp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0NTEwMzEsImV4cCI6MjA5MDAyNzAzMX0.d3Db4riM0wnuMJYjCkzSoFwqRV1Mf0HcjmxkRNTeXVg';
+
+async function sbFetch(path, method = 'GET', body = null, extra = {}) {
+  const opts = {
+    method,
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': method === 'POST' ? 'return=representation' : '',
+      ...extra
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(SB_URL + path, opts);
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let vocab = [];
+let phrases = [];
+let babelLog = []; // array of date strings "YYYY-MM-DD"
+let testsLog = []; // array of ISO date strings
+let currentTranslation = null;
+let selectedWordData = null;
+let quizWords = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+// ─── LOAD ALL DATA ────────────────────────────────────────────────────────────
+async function loadAllData() {
+  try {
+    const [v, p, b, t] = await Promise.all([
+      sbFetch('/rest/v1/vocab?select=*&order=added_at.asc'),
+      sbFetch('/rest/v1/phrases?select=*&order=added_at.asc'),
+      sbFetch('/rest/v1/babel_log?select=*'),
+      sbFetch('/rest/v1/tests_log?select=*')
+    ]);
+    vocab = v.map(r => ({ id: r.id, french: r.french, english: r.english, grammar: r.grammar, gender: r.gender, baseForm: r.base_form, addedAt: r.added_at }));
+    phrases = p.map(r => ({ id: r.id, french: r.french, english: r.english, note: r.note || '', addedAt: r.added_at }));
+    babelLog = b.map(r => r.logged_date);
+    testsLog = t.map(r => r.taken_at);
+  } catch(e) {
+    console.error('Failed to load data:', e);
+    showToast('Could not connect to database. Check your connection.');
+  }
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    const txt = t.textContent.toLowerCase();
+    if (name === 'home' && txt.includes('home')) t.classList.add('active');
+    else if (name === 'translate' && txt.includes('translat')) t.classList.add('active');
+    else if (name !== 'home' && name !== 'translate' && txt.includes(name)) t.classList.add('active');
+  });
+  if (name === 'home') renderHome();
+  if (name === 'vocab') renderVocab();
+  if (name === 'phrases') renderPhrases();
+  if (name === 'grammar') renderGrammar();
+}
+
+// ─── HOME ─────────────────────────────────────────────────────────────────────
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function thisWeekDates() {
+  const now = new Date();
+  const dow = now.getDay(); // 0=Sun
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((dow + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return d.toISOString().slice(0, 10);
+  });
+}
+
+function countThisWeek(arr, dateField) {
+  const week = thisWeekDates();
+  return arr.filter(item => week.includes((item[dateField] || item).slice(0, 10))).length;
+}
+
+async function logBabel() {
+  const today = todayStr();
+  if (babelLog.includes(today)) return;
+  try {
+    await sbFetch('/rest/v1/babel_log', 'POST', { logged_date: today });
+    babelLog.push(today);
+    renderHome();
+  } catch(e) {
+    showToast('Failed to save — please try again.');
+  }
+}
+
+function renderHome() {
+  const week = thisWeekDates();
+  const today = todayStr();
+  const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  // Stats
+  const vocabCount = countThisWeek(vocab, 'addedAt');
+  const phraseCount = countThisWeek(phrases, 'addedAt');
+  const testCount = countThisWeek(testsLog, null);
+  document.getElementById('statVocab').textContent = vocabCount;
+  document.getElementById('statPhrases').textContent = phraseCount;
+  document.getElementById('statTests').textContent = testCount;
+
+  // Babel
+  const babelThisWeek = week.filter(d => babelLog.includes(d)).length;
+  document.getElementById('babelCount').innerHTML = `${babelThisWeek} <span>/ 7 days</span>`;
+
+  const todayLogged = babelLog.includes(today);
+  const babelBtn = document.getElementById('babelBtn');
+  document.getElementById('babelBtnText').textContent = todayLogged ? '✅ Logged today!' : 'Log today\'s Babel';
+  babelBtn.classList.toggle('logged-today', todayLogged);
+
+  const subtitles = ['Get started — log your first day!', 'Great start!', 'Building momentum!', 'Halfway there!', 'Impressive streak!', 'Almost a full week!', 'Almost a full week!', 'Perfect week! Magnifique! 🎉'];
+  document.getElementById('babelSubtitle').textContent = subtitles[Math.min(babelThisWeek, 7)];
+
+  // Day dots
+  document.getElementById('babelDays').innerHTML = week.map((date, i) => {
+    const logged = babelLog.includes(date);
+    const isToday = date === today;
+    return `<div class="babel-day">
+      <div class="babel-day-label">${dayNames[i]}</div>
+      <div class="babel-day-dot ${logged ? 'logged' : ''} ${isToday && !logged ? 'today-ring' : ''}">${logged ? '✓' : ''}</div>
+    </div>`;
+  }).join('');
+
+  // Week label
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  document.getElementById('homeWeekLabel').textContent = `Week of ${fmt(week[0])} – ${fmt(week[6])}`;
+}
+
+// ─── TRANSLATE ────────────────────────────────────────────────────────────────
+async function doTranslate() {
+  const text = document.getElementById('englishInput').value.trim();
+  if (!text) return;
+
+  const btn = document.getElementById('translateBtn');
+  const btnText = document.getElementById('translateBtnText');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+
+  closePanel();
+
+  const prompt = `You are a French language teacher. The user wants to translate this English sentence into natural, conversational French:
+
+"${text}"
+
+Respond ONLY with valid JSON in this exact format (no markdown, no extra text):
+{
+  "french": "the full French sentence",
+  "pronunciation": "phonetic pronunciation guide in English (e.g. zhuh mah-pel Marie)",
+  "words": [
+    {
+      "french": "word or punctuation",
+      "english": "English meaning",
+      "grammar": "e.g. definite article / verb (present) / adjective / noun (plural) / conjunction",
+      "gender": "masculine/feminine/neutral/N/A",
+      "baseForm": "infinitive or base form if applicable, or N/A",
+      "why": "1-2 sentence explanation of why this specific word/form was chosen in this context"
+    }
+  ]
+}
+
+Include punctuation marks as separate word entries with grammar "punctuation" and the other fields as "N/A". Every token in the french sentence must appear as a word entry in order.`;
+
+  try {
+    const res = await fetch('/.netlify/functions/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await res.json();
+    const raw = data.content.map(b => b.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    currentTranslation = parsed;
+    renderTranslation(parsed);
+  } catch (e) {
+    showToast('Translation failed — please try again.');
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btnText.textContent = 'Translate';
+  }
+}
+
+function renderTranslation(data) {
+  const resultDiv = document.getElementById('translateResult');
+  const wordsDiv = document.getElementById('frenchWords');
+  const pronDiv = document.getElementById('pronunciation');
+
+  wordsDiv.innerHTML = '';
+  data.words.forEach((w, i) => {
+    if (w.grammar === 'punctuation') {
+      const span = document.createElement('span');
+      span.textContent = w.french;
+      span.style.fontStyle = 'italic';
+      wordsDiv.appendChild(span);
+    } else {
+      const chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.textContent = w.french;
+      chip.setAttribute('data-index', i);
+      chip.onclick = () => openPanel(w, chip);
+      wordsDiv.appendChild(chip);
+    }
+  });
+
+  pronDiv.textContent = data.pronunciation ? '🔊 ' + data.pronunciation : '';
+  resultDiv.classList.add('show');
+}
+
+function openPanel(word, chip) {
+  document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  selectedWordData = word;
+
+  document.getElementById('panelWord').textContent = word.french;
+  document.getElementById('panelEnglish').textContent = word.english || '—';
+  document.getElementById('panelGrammar').textContent = word.grammar || '—';
+  document.getElementById('panelGender').textContent = word.gender || '—';
+  document.getElementById('panelBase').textContent = word.baseForm || '—';
+  document.getElementById('panelWhy').textContent = word.why || '—';
+
+  document.getElementById('wordPanel').classList.add('show');
+}
+
+function closePanel() {
+  document.getElementById('wordPanel').classList.remove('show');
+  document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('selected'));
+  selectedWordData = null;
+}
+
+// ─── VOCAB ────────────────────────────────────────────────────────────────────
+function getWeekKey(dateStr) {
+  const d = new Date(dateStr);
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return `${d.getFullYear()}-W${week}`;
+}
+
+function weekLabel(key) {
+  const parts = key.split('-W');
+  const year = parseInt(parts[0]);
+  const week = parseInt(parts[1]);
+  const jan1 = new Date(year, 0, 1);
+  const start = new Date(jan1.getTime() + (week - 1) * 7 * 86400000);
+  const end = new Date(start.getTime() + 6 * 86400000);
+  const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const thisWeek = getWeekKey(new Date().toISOString());
+  return key === thisWeek ? `This week (${fmt(start)} – ${fmt(end)})` : `${fmt(start)} – ${fmt(end)}`;
+}
+
+function saveVocab() {} // no-op — saves happen inline
+
+async function addToVocab() {
+  if (!selectedWordData) return;
+  if (selectedWordData.grammar === 'punctuation') return;
+
+  const exists = vocab.find(v => v.french === selectedWordData.french);
+  if (exists) { showToast(`"${selectedWordData.french}" is already in your vocab!`); return; }
+
+  const row = {
+    french: selectedWordData.french,
+    english: selectedWordData.english,
+    grammar: selectedWordData.grammar,
+    gender: selectedWordData.gender,
+    base_form: selectedWordData.baseForm,
+    added_at: new Date().toISOString()
+  };
+  try {
+    const [saved] = await sbFetch('/rest/v1/vocab', 'POST', row);
+    vocab.push({ id: saved.id, french: saved.french, english: saved.english, grammar: saved.grammar, gender: saved.gender, baseForm: saved.base_form, addedAt: saved.added_at });
+    showToast(`✅ "${selectedWordData.french}" added to vocab!`);
+  } catch(e) {
+    showToast('Failed to save word — please try again.');
+  }
+}
+
+async function removeVocab(id) {
+  try {
+    await sbFetch(`/rest/v1/vocab?id=eq.${id}`, 'DELETE');
+    vocab = vocab.filter(v => v.id !== id);
+    renderVocab();
+  } catch(e) {
+    showToast('Failed to delete — please try again.');
+  }
+}
+
+function renderVocab() {
+  const container = document.getElementById('vocabContent');
+  if (vocab.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🌱</div><p>No words saved yet.<br>Translate something and click any word to add it here.</p></div>`;
+    document.getElementById('testBtn').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('testBtn').style.display = 'inline-flex';
+
+  // Group by week
+  const byWeek = {};
+  vocab.forEach(w => {
+    const k = getWeekKey(w.addedAt);
+    if (!byWeek[k]) byWeek[k] = [];
+    byWeek[k].push(w);
+  });
+
+  const sortedWeeks = Object.keys(byWeek).sort((a, b) => b.localeCompare(a));
+
+  container.innerHTML = sortedWeeks.map(week => `
+    <div class="week-section">
+      <div class="week-header">
+        <div class="week-title">
+          ${weekLabel(week)}
+          <span class="week-badge">${byWeek[week].length} word${byWeek[week].length !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      <div class="vocab-grid">
+        ${byWeek[week].map(w => `
+          <div class="vocab-card">
+            <button class="vocab-delete" onclick="removeVocab(${w.id})">✕</button>
+            <div class="vocab-french">${w.french}</div>
+            <div class="vocab-english">${w.english}</div>
+            <span class="vocab-grammar-tag">${w.grammar.split('/')[0].trim()}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+function startQuiz() {
+  if (vocab.length === 0) return;
+  quizWords = [...vocab].sort(() => Math.random() - 0.5);
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById('quizOverlay').classList.add('show');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizAnswered = false;
+  const w = quizWords[quizIndex];
+  const progress = (quizIndex / quizWords.length) * 100;
+  document.getElementById('quizProgress').style.width = progress + '%';
+
+  document.getElementById('quizContent').innerHTML = `
+    <div class="quiz-counter">${quizIndex + 1} of ${quizWords.length}</div>
+    <div class="quiz-word">${w.french}</div>
+    <div class="quiz-hint">Type the English translation</div>
+    <input class="quiz-input" id="quizInput" type="text" placeholder="Your answer…" onkeydown="if(event.key==='Enter') checkAnswer()">
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-actions">
+      <button class="btn btn-ghost" onclick="closeQuiz()">Quit</button>
+      <button class="btn btn-primary" id="quizNextBtn" onclick="checkAnswer()">Check ✓</button>
+    </div>
+  `;
+
+  setTimeout(() => document.getElementById('quizInput').focus(), 50);
+}
+
+function checkAnswer() {
+  if (quizAnswered) { nextQuestion(); return; }
+  const input = document.getElementById('quizInput');
+  const feedback = document.getElementById('quizFeedback');
+  const btn = document.getElementById('quizNextBtn');
+  const w = quizWords[quizIndex];
+
+  const userAns = input.value.trim().toLowerCase();
+  const correctAns = w.english.toLowerCase();
+
+  // Loose matching: correct if significant overlap
+  const userWords = userAns.split(/\s+/);
+  const correctWords = correctAns.split(/\s+/);
+  const correct = userAns === correctAns ||
+    correctWords.some(cw => userWords.includes(cw) && cw.length > 2) ||
+    correctAns.includes(userAns) && userAns.length > 2;
+
+  quizAnswered = true;
+
+  if (correct) {
+    quizScore++;
+    input.classList.add('correct');
+    feedback.textContent = '✅ Correct!';
+    feedback.className = 'quiz-feedback correct';
+  } else {
+    input.classList.add('wrong');
+    feedback.textContent = `Not quite — the answer is "${w.english}"`;
+    feedback.className = 'quiz-feedback wrong';
+  }
+
+  btn.textContent = quizIndex < quizWords.length - 1 ? 'Next →' : 'Finish';
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizWords.length) {
+    showQuizScore();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function showQuizScore() {
+  // Track test completion
+  const takenAt = new Date().toISOString();
+  sbFetch('/rest/v1/tests_log', 'POST', { taken_at: takenAt }).then(() => {
+    testsLog.push(takenAt);
+  }).catch(() => {});
+  const pct = Math.round((quizScore / quizWords.length) * 100);
+  let msg = pct === 100 ? 'Perfect score! Magnifique! 🎉' :
+            pct >= 70 ? 'Très bien! Keep it up! 👏' :
+            pct >= 40 ? 'Pas mal! More practice needed. 💪' :
+            'Keep studying — you\'ll get there! 📚';
+
+  document.getElementById('quizProgress').style.width = '100%';
+  document.getElementById('quizContent').innerHTML = `
+    <div class="quiz-score-screen">
+      <div class="score-num">${pct}%</div>
+      <div class="score-label">${quizScore} of ${quizWords.length} correct<br>${msg}</div>
+      <div class="quiz-actions" style="margin-top:8px;">
+        <button class="btn btn-ghost" onclick="closeQuiz()">Done</button>
+        <button class="btn btn-primary" onclick="startQuiz()">Try Again</button>
+      </div>
+    </div>
+  `;
+}
+
+function closeQuiz() {
+  document.getElementById('quizOverlay').classList.remove('show');
+}
+
+// ─── PHRASES ──────────────────────────────────────────────────────────────────
+function savePhrases() {} // no-op — saves happen inline
+
+async function addTranslationToPhrase() {
+  if (!currentTranslation) return;
+  const en = document.getElementById('englishInput').value.trim();
+  const fr = currentTranslation.french;
+
+  const exists = phrases.find(p => p.french === fr);
+  if (exists) { showToast('This phrase is already saved!'); return; }
+
+  const row = { french: fr, english: en, note: '', added_at: new Date().toISOString() };
+  try {
+    const [saved] = await sbFetch('/rest/v1/phrases', 'POST', row);
+    phrases.push({ id: saved.id, french: saved.french, english: saved.english, note: saved.note || '', addedAt: saved.added_at });
+    showToast('✅ Phrase saved to Phrases!');
+  } catch(e) {
+    showToast('Failed to save phrase — please try again.');
+  }
+}
+
+async function removePhrase(id) {
+  try {
+    await sbFetch(`/rest/v1/phrases?id=eq.${id}`, 'DELETE');
+    phrases = phrases.filter(p => p.id !== id);
+    renderPhrases();
+  } catch(e) {
+    showToast('Failed to delete — please try again.');
+  }
+}
+
+function renderPhrases() {
+  const container = document.getElementById('phrasesContent');
+  if (phrases.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">💬</div><p>No phrases saved yet.<br>Translate a sentence and hit <strong>Save to Phrases</strong>.</p></div>`;
+    return;
+  }
+
+  const byWeek = {};
+  phrases.forEach(p => {
+    const k = getWeekKey(p.addedAt);
+    if (!byWeek[k]) byWeek[k] = [];
+    byWeek[k].push(p);
+  });
+
+  const sortedWeeks = Object.keys(byWeek).sort((a, b) => b.localeCompare(a));
+
+  container.innerHTML = sortedWeeks.map(week => `
+    <div class="week-section">
+      <div class="week-header">
+        <div class="week-title">
+          ${weekLabel(week)}
+          <span class="week-badge">${byWeek[week].length} phrase${byWeek[week].length !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      ${byWeek[week].map(p => `
+        <div class="phrase-card">
+          <button class="phrase-delete" onclick="removePhrase(${p.id})">✕</button>
+          <div class="phrase-fr">${p.french}</div>
+          <div class="phrase-en">${p.english}</div>
+          ${p.note ? `<div class="phrase-note">💡 ${p.note}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ─── GRAMMAR ──────────────────────────────────────────────────────────────────
+const grammarData = [
+  {
+    icon: '🧍',
+    color: '#DCE8F5',
+    title: 'Subject Pronouns',
+    desc: 'Who is doing the action',
+    body: `<p>French has different pronouns for formal vs informal, and distinguishes between singular/plural you.</p>
+    <table class="rule-table">
+      <tr><th>French</th><th>English</th><th>When to use</th></tr>
+      <tr><td><em>je</em></td><td>I</td><td>Always</td></tr>
+      <tr><td><em>tu</em></td><td>you (sing.)</td><td>Friends, family, children</td></tr>
+      <tr><td><em>vous</em></td><td>you (formal/pl.)</td><td>Strangers, elders, groups</td></tr>
+      <tr><td><em>il / elle</em></td><td>he / she</td><td>Also used for objects (gendered)</td></tr>
+      <tr><td><em>on</em></td><td>we / one</td><td>Very common in spoken French for "we"</td></tr>
+      <tr><td><em>nous</em></td><td>we</td><td>More formal; often replaced by <em>on</em></td></tr>
+      <tr><td><em>ils / elles</em></td><td>they</td><td><em>Ils</em> for mixed or all-male groups</td></tr>
+    </table>`,
+    examples: [
+      { fr: 'On va au café ?', en: 'Shall we go to the café?' },
+      { fr: 'Vous parlez anglais ?', en: 'Do you speak English? (formal)' }
+    ]
+  },
+  {
+    icon: '⚡',
+    color: '#F5E6DC',
+    title: 'Present Tense (-er verbs)',
+    desc: 'The most common verb pattern',
+    body: `<p>Most French verbs end in <strong>-er</strong>. Remove the -er and add the correct ending. This covers ~90% of everyday verbs.</p>
+    <table class="rule-table">
+      <tr><th>Pronoun</th><th>Ending</th><th>Example (parler)</th></tr>
+      <tr><td><em>je</em></td><td>-e</td><td><em>je parle</em></td></tr>
+      <tr><td><em>tu</em></td><td>-es</td><td><em>tu parles</em></td></tr>
+      <tr><td><em>il/elle/on</em></td><td>-e</td><td><em>il parle</em></td></tr>
+      <tr><td><em>nous</em></td><td>-ons</td><td><em>nous parlons</em></td></tr>
+      <tr><td><em>vous</em></td><td>-ez</td><td><em>vous parlez</em></td></tr>
+      <tr><td><em>ils/elles</em></td><td>-ent</td><td><em>ils parlent</em></td></tr>
+    </table>
+    <p>💡 The endings -e, -es, and -ent all sound the same — only the pronoun tells you who's speaking.</p>`,
+    examples: [
+      { fr: 'Je parle un peu français.', en: 'I speak a little French.' },
+      { fr: 'Tu travailles où ?', en: 'Where do you work?' }
+    ]
+  },
+  {
+    icon: '🏷️',
+    color: '#DCF0E5',
+    title: 'Articles & Gender',
+    desc: 'Every noun is masculine or feminine',
+    body: `<p>All French nouns are gendered. Articles agree with the noun's gender. There's no perfect rule — you learn the gender with each word.</p>
+    <table class="rule-table">
+      <tr><th>Type</th><th>Masculine</th><th>Feminine</th><th>Plural</th></tr>
+      <tr><td>Definite (the)</td><td><em>le</em></td><td><em>la</em></td><td><em>les</em></td></tr>
+      <tr><td>Indefinite (a/an)</td><td><em>un</em></td><td><em>une</em></td><td><em>des</em></td></tr>
+      <tr><td>Partitive (some)</td><td><em>du</em></td><td><em>de la</em></td><td><em>des</em></td></tr>
+    </table>
+    <p>Both <em>le</em> and <em>la</em> become <em>l'</em> before a vowel sound: <em>l'ami</em>, <em>l'eau</em>.</p>`,
+    examples: [
+      { fr: "Je voudrais du café et de l'eau.", en: "I'd like some coffee and some water." },
+      { fr: 'Le restaurant est fermé.', en: 'The restaurant is closed.' }
+    ]
+  },
+  {
+    icon: '❓',
+    color: '#F5E6DC',
+    title: 'Asking Questions',
+    desc: 'Three ways to form questions',
+    body: `<p>French has three ways to ask questions — from casual to formal:</p>
+    <p><strong>1. Rising intonation</strong> (most casual — just raise your voice at the end):</p>
+    <div class="example-box"><div class="example-fr">Tu parles français ?</div><div class="example-en">You speak French?</div></div>
+    <p><strong>2. Est-ce que</strong> (common, natural):</p>
+    <div class="example-box"><div class="example-fr">Est-ce que tu parles français ?</div><div class="example-en">Do you speak French?</div></div>
+    <p><strong>3. Inversion</strong> (formal / written):</p>
+    <div class="example-box"><div class="example-fr">Parlez-vous français ?</div><div class="example-en">Do you speak French?</div></div>
+    <p>For everyday conversation, use method 1 or 2.</p>`,
+    examples: [
+      { fr: "C'est combien ?", en: 'How much is it?' },
+      { fr: 'Où est-ce qu\'il habite ?', en: 'Where does he live?' }
+    ]
+  },
+  {
+    icon: '🕐',
+    color: '#DCE8F5',
+    title: 'Near Future (futur proche)',
+    desc: 'Talking about what\'s going to happen',
+    body: `<p>The easiest way to talk about the future: <strong>aller + infinitive</strong>. Use this instead of the formal future tense in conversation.</p>
+    <p><strong>Formula:</strong> [conjugated aller] + [infinitive verb]</p>
+    <table class="rule-table">
+      <tr><th>Pronoun</th><th>Aller</th><th>Example</th></tr>
+      <tr><td><em>je</em></td><td><em>vais</em></td><td><em>Je vais manger</em> — I'm going to eat</td></tr>
+      <tr><td><em>tu</em></td><td><em>vas</em></td><td><em>Tu vas sortir</em> — You're going to go out</td></tr>
+      <tr><td><em>il/elle</em></td><td><em>va</em></td><td><em>Elle va arriver</em> — She's going to arrive</td></tr>
+      <tr><td><em>nous</em></td><td><em>allons</em></td><td><em>Nous allons voir</em> — We're going to see</td></tr>
+      <tr><td><em>vous</em></td><td><em>allez</em></td><td><em>Vous allez adorer</em> — You're going to love it</td></tr>
+      <tr><td><em>ils/elles</em></td><td><em>vont</em></td><td><em>Ils vont rentrer</em> — They're going to return</td></tr>
+    </table>`,
+    examples: [
+      { fr: 'On va prendre un verre ce soir ?', en: 'Shall we get a drink tonight?' },
+      { fr: 'Je vais commander la salade.', en: "I'm going to order the salad." }
+    ]
+  },
+  {
+    icon: '🔄',
+    color: '#DCF0E5',
+    title: 'Past Tense (passé composé)',
+    desc: 'How to talk about completed actions',
+    body: `<p>The most common past tense in spoken French. Formed with <strong>avoir</strong> or <strong>être</strong> + past participle.</p>
+    <p><strong>Most verbs use avoir:</strong></p>
+    <div class="example-box"><div class="example-fr">J'ai mangé une pizza.</div><div class="example-en">I ate a pizza.</div></div>
+    <p><strong>Verbs of motion & reflexive verbs use être</strong> (and the participle agrees with the subject in gender/number):</p>
+    <div class="example-box"><div class="example-fr">Elle est allée au marché.</div><div class="example-en">She went to the market.</div></div>
+    <p><strong>Key être verbs</strong> (DR & MRS VANDERTRAMP): aller, venir, partir, arriver, rester, entrer, sortir, naître, mourir, monter, descendre, retourner, tomber, passer.</p>`,
+    examples: [
+      { fr: "J'ai vu ce film hier.", en: 'I saw that film yesterday.' },
+      { fr: 'Nous sommes arrivés en retard.', en: 'We arrived late.' }
+    ]
+  },
+  {
+    icon: '🙏',
+    color: '#F5E6DC',
+    title: 'Politeness & Conditionals',
+    desc: 'Sounding natural and polite',
+    body: `<p>Using the conditional makes requests sound much more polite. It's equivalent to "would" in English.</p>
+    <p>For <em>vouloir</em> (to want) and <em>pouvoir</em> (to be able to), the conditional is essential for polite requests:</p>
+    <table class="rule-table">
+      <tr><th>Verb</th><th>Conditional (je)</th><th>Use</th></tr>
+      <tr><td>vouloir</td><td><em>je voudrais</em></td><td>I would like</td></tr>
+      <tr><td>pouvoir</td><td><em>je pourrais</em></td><td>I could / Could I</td></tr>
+      <tr><td>avoir</td><td><em>j'aurais</em></td><td>I would have</td></tr>
+      <tr><td>être</td><td><em>je serais</em></td><td>I would be</td></tr>
+    </table>`,
+    examples: [
+      { fr: 'Je voudrais un café, s\'il vous plaît.', en: 'I would like a coffee, please.' },
+      { fr: 'Pourriez-vous répéter ?', en: 'Could you repeat that?' }
+    ]
+  },
+  {
+    icon: '🔗',
+    color: '#DCE8F5',
+    title: 'Negation',
+    desc: 'Making sentences negative',
+    body: `<p>French negation wraps around the verb with <strong>ne … pas</strong>. In spoken French, <em>ne</em> is often dropped.</p>
+    <p><strong>Written / careful speech:</strong></p>
+    <div class="example-box"><div class="example-fr">Je ne comprends pas.</div><div class="example-en">I don't understand.</div></div>
+    <p><strong>Casual spoken French:</strong></p>
+    <div class="example-box"><div class="example-fr">Je comprends pas.</div><div class="example-en">I don't understand. (the ne is dropped)</div></div>
+    <p><strong>Other negative expressions:</strong></p>
+    <table class="rule-table">
+      <tr><th>Expression</th><th>Meaning</th></tr>
+      <tr><td><em>ne … jamais</em></td><td>never</td></tr>
+      <tr><td><em>ne … rien</em></td><td>nothing</td></tr>
+      <tr><td><em>ne … plus</em></td><td>no longer / not anymore</td></tr>
+      <tr><td><em>ne … personne</em></td><td>nobody</td></tr>
+    </table>`,
+    examples: [
+      { fr: "Je ne sais pas.", en: "I don't know." },
+      { fr: "Il n'y a plus de pain.", en: "There's no more bread." }
+    ]
+  }
+];
+
+function renderGrammar() {
+  const container = document.getElementById('grammarRules');
+  if (container.children.length > 0) return; // already rendered
+
+  container.innerHTML = grammarData.map((rule, i) => `
+    <div class="grammar-section">
+      <div class="grammar-accordion" id="acc-${i}">
+        <div class="grammar-header" onclick="toggleAccordion(${i})">
+          <div class="grammar-icon" style="background:${rule.color}">${rule.icon}</div>
+          <div class="grammar-header-text">
+            <div class="grammar-rule-title">${rule.title}</div>
+            <div class="grammar-rule-desc">${rule.desc}</div>
+          </div>
+          <div class="grammar-chevron">▾</div>
+        </div>
+        <div class="grammar-body">
+          ${rule.body}
+          ${rule.examples ? rule.examples.map(ex => `
+            <div class="example-box">
+              <div class="example-fr">${ex.fr}</div>
+              <div class="example-en">${ex.en}</div>
+            </div>
+          `).join('') : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleAccordion(i) {
+  const acc = document.getElementById('acc-' + i);
+  acc.classList.toggle('open');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeQuiz();
+});
+
+// Allow pressing Enter in textarea with Cmd/Ctrl
+document.getElementById('englishInput').addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') doTranslate();
+});
+
+// Load all data from Supabase then render
+(async () => {
+  await loadAllData();
+  renderHome();
+})();
+</script>
+</body>
+</html>
